@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Upaya Task Manager</title>
+<style>
+:root {
+  --red: #C0392B;
+  --red-dark: #96281B;
+  --red-light: #FADBD8;
+  --navy: #1A252F;
+  --navy2: #212F3D;
+  --slate: #566573;
+  --border: #E5E8EA;
+  --bg: #F4F6F7;
+  --white: #FFFFFF;
+  --green: #1E8449;
+  --green-light: #D5F5E3;
+  --amber: #B7770D;
+  --amber-light: #FDEBD0;
+  --blue: #1F618D;
+  --blue-light: #D6EAF8;
+  --text: #1A252F;
+  --text2: #566573;
+  --radius: 10px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; min-height: 100vh; }
+button { cursor: pointer; font-family: inherit; }
+input, select, textarea { font-family: inherit; }
+
+/* ===== LOGIN ===== */
+#loginScreen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+.login-card { background: var(--white); border-radius: 16px; box-shadow: 0 8px 40px rgba(0,0,0,0.12); width: 100%; max-width: 360px; overflow: hidden; }
+.login-header { background: var(--red); padding: 28px 28px 22px; }
+.login-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.logo-icon { width: 36px; height: 36px; background: rgba(255,255,255,0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.login-title { color: white; font-size: 18px; font-weight: 700; }
+.login-sub { color: rgba(255,255,255,0.75); font-size: 12px; }
+.login-body { padding: 24px 28px 28px; }
+.login-body label { font-size: 12px; font-weight: 600; color: var(--text2); display: block; margin-bottom: 5px; margin-top: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+.login-body label:first-child { margin-top: 0; }
+.login-input-wrap { position: relative; }
+.login-input-wrap input { width: 100%; padding: 10px 40px 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; color: var(--text); outline: none; transition: border 0.2s; }
+.login-input-wrap input:focus { border-color: var(--red); }
+.toggle-eye { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; font-size: 16px; color: var(--text2); cursor: pointer; padding: 2px 4px; }
+.btn-login { width: 100%; margin-top: 18px; background: var(--red); color: white; border: none; padding: 12px; border-radius: 8px; font-size: 15px; font-weight: 700; transition: background 0.2s; }
+.btn-login:hover { background: var(--red-dark); }
+.login-error { color: var(--red); font-size: 12px; margin-top: 10px; display: none; text-align: center; }
+.forgot-link { display: block; text-align: center; margin-top: 12px; font-size: 12px; color: var(--blue); cursor: pointer; text-decoration: underline; }
+.forgot-link:hover { color: var(--red); }
+
+/* ===== FORGOT PASSWORD MODAL ===== */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: flex-end; justify-content: center; }
+.modal-overlay.open { display: flex; }
+@media(min-width: 600px) { .modal-overlay { align-items: center; } }
+.modal { background: var(--white); border-radius: 16px 16px 0 0; padding: 20px; width: 100%; max-height: 90vh; overflow-y: auto; }
+@media(min-width: 600px) { .modal { border-radius: 16px; max-width: 440px; } }
+.modal-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.modal-hdr h3 { font-size: 16px; font-weight: 700; }
+.btn-close { background: var(--bg); border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 16px; color: var(--text2); display: flex; align-items: center; justify-content: center; }
+.form-row { margin-bottom: 13px; }
+.form-row label { font-size: 11px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 5px; }
+.form-row input, .form-row select, .form-row textarea { width: 100%; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--text); outline: none; background: var(--white); }
+.form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color: var(--red); }
+.form-row textarea { height: 70px; resize: none; }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.modal-footer { display: flex; gap: 10px; margin-top: 20px; }
+.btn-cancel { flex: 1; background: var(--bg); color: var(--text); border: none; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+.btn-save { flex: 2; background: var(--red); color: white; border: none; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 700; }
+.btn-save:hover { background: var(--red-dark); }
+
+/* Forgot password step UI */
+.fp-step { display: none; }
+.fp-step.active { display: block; }
+.fp-user-card { background: var(--bg); border-radius: 10px; padding: 14px; margin-top: 10px; }
+.fp-user-card .fp-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.fp-user-card .fp-username { font-size: 12px; color: var(--text2); }
+.fp-reveal { background: var(--blue-light); color: var(--blue); border: none; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; width: 100%; margin-top: 12px; }
+.fp-reveal:hover { background: #A9CCE3; }
+.fp-pass-display { background: var(--green-light); border: 1.5px solid var(--green); border-radius: 8px; padding: 12px 14px; margin-top: 10px; display: none; }
+.fp-pass-display .fp-pass-label { font-size: 11px; color: var(--green); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+.fp-pass-display .fp-pass-val { font-size: 18px; font-weight: 700; font-family: monospace; color: var(--text); letter-spacing: 2px; }
+.fp-not-found { color: var(--red); font-size: 13px; margin-top: 10px; display: none; text-align: center; }
+.fp-admin-note { font-size: 12px; color: var(--text2); margin-top: 10px; background: var(--amber-light); border-radius: 8px; padding: 10px; line-height: 1.5; }
+
+/* ===== APP SHELL ===== */
+#app { display: none; flex-direction: column; min-height: 100vh; }
+.topbar { background: var(--red); color: white; padding: 0 16px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+.topbar-left { display: flex; align-items: center; gap: 10px; }
+.topbar-logo { width: 28px; height: 28px; background: rgba(255,255,255,0.2); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.topbar-title { font-size: 15px; font-weight: 700; }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.user-chip { background: rgba(255,255,255,0.18); border-radius: 20px; padding: 4px 10px; font-size: 12px; font-weight: 600; }
+.btn-logout { background: rgba(255,255,255,0.15); border: none; color: white; padding: 5px 10px; border-radius: 6px; font-size: 12px; }
+.btn-logout:hover { background: rgba(255,255,255,0.25); }
+
+/* ===== NAV TABS ===== */
+.nav-tabs { background: var(--white); border-bottom: 1px solid var(--border); display: flex; overflow-x: auto; scrollbar-width: none; }
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-tab { flex: 1; min-width: 80px; padding: 12px 8px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text2); border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+.nav-tab.active { color: var(--red); border-color: var(--red); }
+.nav-tab:hover:not(.active) { color: var(--text); }
+
+/* ===== MAIN ===== */
+.main { flex: 1; padding: 14px 14px 80px; max-width: 900px; margin: 0 auto; width: 100%; }
+
+/* ===== STATS ===== */
+.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+@media(min-width: 480px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+.stat-card { background: var(--white); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); border-top: 3px solid var(--border); }
+.stat-card.all { border-color: var(--navy); }
+.stat-card.done { border-color: var(--green); }
+.stat-card.inprog { border-color: var(--amber); }
+.stat-card.pending { border-color: var(--red); }
+.stat-num { font-size: 28px; font-weight: 700; }
+.stat-lbl { font-size: 11px; color: var(--text2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px; }
+
+/* ===== SECTION HEADER ===== */
+.section-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+.section-hdr h2 { font-size: 15px; font-weight: 700; color: var(--text); }
+.btn-primary { background: var(--red); color: white; border: none; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.btn-primary:hover { background: var(--red-dark); }
+
+/* ===== FILTERS ===== */
+.filters { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.filters select, .filters input { padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--text); background: var(--white); outline: none; }
+.filters select:focus, .filters input:focus { border-color: var(--red); }
+.filters input { flex: 1; min-width: 140px; }
+
+/* ===== TASK CARDS ===== */
+.task-list { display: flex; flex-direction: column; gap: 8px; }
+.task-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); border-left: 4px solid var(--border); overflow: hidden; transition: box-shadow 0.2s; }
+.task-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.12); }
+.task-card.pri-High { border-color: var(--red); }
+.task-card.pri-Medium { border-color: var(--amber); }
+.task-card.pri-Low { border-color: var(--green); }
+.task-inner { padding: 12px 14px; }
+.task-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.task-id { font-size: 10px; color: var(--text2); font-family: monospace; background: var(--bg); padding: 2px 6px; border-radius: 4px; white-space: nowrap; margin-top: 2px; }
+.task-desc { font-size: 14px; font-weight: 600; color: var(--text); flex: 1; }
+.task-tags { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.tag-person-0 { background: var(--blue-light); color: var(--blue); }
+.tag-person-1 { background: var(--green-light); color: var(--green); }
+.tag-person-2 { background: var(--amber-light); color: var(--amber); }
+.tag-person-3 { background: #EDE7F6; color: #4527A0; }
+.tag-person-4 { background: #FCE4EC; color: #880E4F; }
+.tag-status-Done { background: var(--green-light); color: var(--green); }
+.tag-status-In\ Progress { background: var(--amber-light); color: var(--amber); }
+.tag-status-Pending { background: var(--red-light); color: var(--red); }
+.tag-cat { background: #EDE7F6; color: #4527A0; }
+.tag-branch { background: var(--bg); color: var(--slate); }
+.task-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; gap: 8px; flex-wrap: wrap; }
+.task-due { font-size: 11px; color: var(--text2); }
+.task-due.overdue { color: var(--red); font-weight: 600; }
+.task-actions { display: flex; gap: 6px; align-items: center; }
+.status-sel { font-size: 12px; padding: 4px 8px; border: 1.5px solid var(--border); border-radius: 6px; background: var(--white); color: var(--text); outline: none; }
+.btn-icon { background: none; border: 1px solid var(--border); width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--text2); }
+.btn-icon:hover { background: var(--bg); color: var(--red); border-color: var(--red); }
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text2); }
+.empty-state div { font-size: 36px; margin-bottom: 10px; }
+.empty-state p { font-size: 14px; }
+
+/* ===== TEAM VIEW ===== */
+.team-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media(min-width: 600px) { .team-grid { grid-template-columns: repeat(3, 1fr); } }
+.team-card { background: var(--white); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+.team-avatar { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: white; margin-bottom: 10px; }
+.team-name { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+.team-role { font-size: 12px; color: var(--text2); margin-bottom: 12px; }
+.team-stats { display: flex; gap: 8px; }
+.ts { text-align: center; flex: 1; background: var(--bg); border-radius: 6px; padding: 8px 4px; }
+.ts .n { font-size: 18px; font-weight: 700; }
+.ts .l { font-size: 10px; color: var(--text2); }
+
+/* ===== ADMIN VIEW ===== */
+.admin-section { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 14px; overflow: hidden; }
+.admin-section-hdr { padding: 14px 16px; background: var(--navy); color: white; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+.user-list { padding: 0; }
+.user-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); gap: 10px; flex-wrap: wrap; }
+.user-row:last-child { border-bottom: none; }
+.user-info { display: flex; align-items: center; gap: 10px; }
+.user-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; font-size: 14px; flex-shrink: 0; }
+.user-name { font-size: 13px; font-weight: 600; }
+.user-role-lbl { font-size: 11px; color: var(--text2); }
+.user-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.badge-role { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+.badge-admin { background: var(--red-light); color: var(--red); }
+.badge-member { background: var(--blue-light); color: var(--blue); }
+.btn-sm { font-size: 11px; padding: 5px 10px; border-radius: 6px; font-weight: 600; border: 1px solid var(--border); background: var(--white); color: var(--text); }
+.btn-sm:hover { background: var(--bg); }
+.btn-sm.danger { color: var(--red); border-color: var(--red-light); }
+.btn-sm.danger:hover { background: var(--red-light); }
+.add-user-form { padding: 16px; border-top: 1px solid var(--border); display: none; }
+.add-user-form.open { display: block; }
+.add-user-form .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ===== BOTTOM NAV (mobile) ===== */
+.bottom-nav { display: none; }
+@media(max-width: 599px) {
+  .bottom-nav { display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: var(--white); border-top: 1px solid var(--border); z-index: 50; }
+  .bnav-item { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 10px 4px 12px; font-size: 10px; font-weight: 600; color: var(--text2); cursor: pointer; gap: 3px; }
+  .bnav-item.active { color: var(--red); }
+  .bnav-icon { font-size: 20px; }
+  .nav-tabs { display: none; }
+}
+
+/* ===== MISC ===== */
+.notice { background: var(--amber-light); border: 1px solid #F0B27A; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: var(--amber); margin-bottom: 14px; }
+.readonly-notice { background: var(--blue-light); border: 1px solid #A9CCE3; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: var(--blue); margin-bottom: 14px; }
+
+/* ===== WEEKLY REPORT ===== */
+.report-controls { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; margin-bottom: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.report-controls label { font-size: 12px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.4px; }
+.report-controls select, .report-controls input { padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--text); background: var(--white); outline: none; }
+.report-controls select:focus, .report-controls input:focus { border-color: var(--red); }
+.btn-gen { background: var(--red); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+.btn-gen:hover { background: var(--red-dark); }
+.btn-print { background: var(--navy); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+.report-banner { background: var(--red); color: white; border-radius: var(--radius); padding: 18px 20px; margin-bottom: 14px; }
+.report-banner-top { font-size: 11px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.report-banner-title { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+.report-banner-sub { font-size: 12px; opacity: 0.85; }
+.report-banner-meta { margin-top: 12px; display: flex; gap: 20px; flex-wrap: wrap; }
+.report-banner-stat { text-align: center; }
+.report-banner-stat .n { font-size: 22px; font-weight: 700; }
+.report-banner-stat .l { font-size: 10px; opacity: 0.8; text-transform: uppercase; }
+.report-person-block { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 14px; overflow: hidden; }
+.report-person-hdr { padding: 14px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); }
+.report-person-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; font-size: 16px; flex-shrink: 0; }
+.report-person-name { font-size: 15px; font-weight: 700; }
+.report-person-role { font-size: 12px; color: var(--text2); }
+.report-person-badges { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.report-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.report-table th { text-align: left; padding: 8px 16px; font-size: 11px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.4px; background: var(--bg); border-bottom: 1px solid var(--border); }
+.report-table td { padding: 10px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.report-table tr:last-child td { border-bottom: none; }
+.report-table tr:hover td { background: #fafbfc; }
+.no-tasks-msg { padding: 16px; text-align: center; color: var(--text2); font-size: 13px; }
+.report-footer { margin-top: 14px; background: var(--white); border-radius: var(--radius); padding: 14px 16px; font-size: 12px; color: var(--text2); box-shadow: var(--shadow); }
+.week-auto-badge { background: var(--green-light); color: var(--green); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+
+@media print {
+  .topbar, .nav-tabs, .bottom-nav, .report-controls, .btn-print, .btn-gen { display: none !important; }
+  body { background: white; }
+  .main { padding: 0; max-width: 100%; }
+  .report-person-block { box-shadow: none; border: 1px solid #ddd; }
+  .report-banner { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-logo">
+        <div class="logo-icon">📦</div>
+        <div>
+          <div class="login-title">Upaya City Cargo</div>
+          <div class="login-sub">Procurement, Store & Facility</div>
+        </div>
+      </div>
+    </div>
+    <div class="login-body">
+      <label>Username</label>
+      <div class="login-input-wrap">
+        <input type="text" id="loginUser" placeholder="Enter your username" autocomplete="username">
+      </div>
+      <label>Password</label>
+      <div class="login-input-wrap">
+        <input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password" id="loginPass">
+        <button class="toggle-eye" onclick="togglePassVis('loginPass', this)" type="button" title="Show/hide password">👁️</button>
+      </div>
+      <div class="login-error" id="loginError">❌ Incorrect username or password</div>
+      <button class="btn-login" onclick="doLogin()">Sign In</button>
+      <span class="forgot-link" onclick="openForgot()">🔑 Forgot password?</span>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">📦</div>
+      <div class="topbar-title">Upaya Task Manager</div>
+    </div>
+    <div class="topbar-right">
+      <div class="user-chip" id="userChip"></div>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="nav-tabs" id="navTabs"></div>
+  <div class="main" id="mainContent"></div>
+  <div class="bottom-nav" id="bottomNav"></div>
+</div>
+
+<!-- TASK MODAL -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 id="modalTitle">Assign New Task</h3>
+      <button class="btn-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-row">
+      <label>Task Description *</label>
+      <textarea id="mDesc" placeholder="Describe the task clearly..."></textarea>
+    </div>
+    <div class="form-row-2">
+      <div class="form-row">
+        <label>Assign To *</label>
+        <select id="mPerson"></select>
+      </div>
+      <div class="form-row">
+        <label>Priority</label>
+        <select id="mPri"><option>High</option><option selected>Medium</option><option>Low</option></select>
+      </div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-row">
+        <label>Category</label>
+        <select id="mCat">
+          <option>Procurement</option>
+          <option>Asset Purchase</option>
+          <option>Store Management</option>
+          <option>General Expense</option>
+          <option>Equipment Repair</option>
+          <option>CCTV/Network</option>
+          <option>Facility Work</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Due Date</label>
+        <input type="date" id="mDue">
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Branch / Location</label>
+      <input id="mBranch" placeholder="e.g. Kathmandu HQ, Pokhara, Birgunj">
+    </div>
+    <div class="form-row">
+      <label>Notes / Remarks</label>
+      <input id="mNote" placeholder="Any special instructions...">
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveTask()">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- FORGOT PASSWORD MODAL -->
+<div class="modal-overlay" id="forgotModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3>🔑 Forgot Password</h3>
+      <button class="btn-close" onclick="closeForgot()">✕</button>
+    </div>
+
+    <!-- Step 1: Enter username -->
+    <div class="fp-step active" id="fpStep1">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Enter your username and we will show your password hint. Contact <strong>Sudarshan</strong> (admin) to reset your password if needed.</p>
+      <div class="form-row">
+        <label>Your Username</label>
+        <input type="text" id="fpUsername" placeholder="e.g. pratik" autocomplete="off">
+      </div>
+      <div class="fp-not-found" id="fpNotFound">❌ Username not found. Please check and try again.</div>
+      <div class="modal-footer" style="margin-top:14px">
+        <button class="btn-cancel" onclick="closeForgot()">Cancel</button>
+        <button class="btn-save" onclick="fpLookup()">Find My Account</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Show result -->
+    <div class="fp-step" id="fpStep2">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:10px">Account found! Click below to reveal your password.</p>
+      <div class="fp-user-card">
+        <div class="fp-name" id="fpFoundName"></div>
+        <div class="fp-username" id="fpFoundUsername"></div>
+      </div>
+      <button class="fp-reveal" onclick="fpRevealPass()">👁️ Reveal My Password</button>
+      <div class="fp-pass-display" id="fpPassDisplay">
+        <div class="fp-pass-label">Your Password</div>
+        <div class="fp-pass-val" id="fpPassVal"></div>
+      </div>
+      <div class="fp-admin-note">💡 To change your password, ask <strong>Sudarshan</strong> (Admin) to update it in the Admin panel.</div>
+      <div class="modal-footer" style="margin-top:14px">
+        <button class="btn-cancel" onclick="closeForgot()">Close</button>
+        <button class="btn-save" onclick="fpGoLogin()">Go to Login</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const USERS = [
+  { username:"sudarshan", password:"admin123", name:"Sudarshan Rijal", role:"admin", designation:"Department Head", color:"#C0392B", idx:0 },
+  { username:"pratik",    password:"pratik123",  name:"Pratik Paudel",   role:"member", designation:"Store & General Expense", color:"#1E8449", idx:1 },
+  { username:"gayetri",   password:"gayetri123",   name:"Gayetri Niraula",  role:"member", designation:"Repair & IT/Facility", color:"#B7770D", idx:2 },
+];
+
+let tasks = [
+  {id:"T-001",date:"2025-01-15",desc:"Purchase office chairs for Pokhara branch",cat:"Asset Purchase",person:"Sudarshan Rijal",branch:"Pokhara",pri:"High",status:"In Progress",due:"2025-01-20",note:"Approved by HOD"},
+  {id:"T-002",date:"2025-01-15",desc:"Procure packaging materials for Kathmandu HQ",cat:"Procurement",person:"Sudarshan Rijal",branch:"Kathmandu HQ",pri:"High",status:"Pending",due:"2025-01-18",note:"Awaiting vendor quote"},
+  {id:"T-003",date:"2025-01-15",desc:"Restock cleaning supplies — floor cleaner, dustbin bags",cat:"General Expense",person:"Pratik Paudel",branch:"Kathmandu HQ",pri:"Medium",status:"Done",due:"2025-01-16",note:"Completed"},
+  {id:"T-004",date:"2025-01-15",desc:"Dust management — warehouse cleaning schedule",cat:"Store Management",person:"Pratik Paudel",branch:"Kathmandu HQ",pri:"Medium",status:"In Progress",due:"2025-01-22",note:"Weekly schedule set"},
+  {id:"T-005",date:"2025-01-15",desc:"Repair thermal label printer — Lalitpur branch",cat:"Equipment Repair",person:"Gayetri Niraula",branch:"Lalitpur",pri:"High",status:"Pending",due:"2025-01-17",note:"Spare part needed"},
+  {id:"T-006",date:"2025-01-15",desc:"Fix CCTV camera — Birgunj branch not working",cat:"CCTV/Network",person:"Gayetri Niraula",branch:"Birgunj",pri:"High",status:"In Progress",due:"2025-01-19",note:"Site visit planned"},
+  {id:"T-007",date:"2025-01-16",desc:"Network setup for new Butwal branch",cat:"CCTV/Network",person:"Gayetri Niraula",branch:"Butwal",pri:"High",status:"Pending",due:"2025-01-25",note:"New branch opening"},
+  {id:"T-008",date:"2025-01-16",desc:"Purchase stationery items — pens, files, tape",cat:"General Expense",person:"Pratik Paudel",branch:"All Branches",pri:"Low",status:"Done",due:"2025-01-16",note:"Distributed to all"},
+  {id:"T-009",date:"2025-01-16",desc:"Procure barcode scanners x3 for operations",cat:"Asset Purchase",person:"Sudarshan Rijal",branch:"Kathmandu HQ",pri:"High",status:"Pending",due:"2025-01-23",note:"Approval pending from Ops Head"},
+  {id:"T-010",date:"2025-01-17",desc:"Laptop repair — screen issue, Finance dept",cat:"Equipment Repair",person:"Gayetri Niraula",branch:"Kathmandu HQ",pri:"Medium",status:"Done",due:"2025-01-17",note:"Repaired and returned"},
+];
+let taskCounter = 11;
+let currentUser = null;
+let currentTab = "tasks";
+let editingId = null;
+
+// ===== SHOW/HIDE PASSWORD =====
+function togglePassVis(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  if (!inp) return;
+  if (inp.type === "password") {
+    inp.type = "text";
+    btn.textContent = "🙈";
+    btn.title = "Hide password";
+  } else {
+    inp.type = "password";
+    btn.textContent = "👁️";
+    btn.title = "Show password";
+  }
+}
+
+// ===== FORGOT PASSWORD =====
+function openForgot() {
+  // Reset to step 1
+  document.getElementById("fpStep1").classList.add("active");
+  document.getElementById("fpStep2").classList.remove("active");
+  document.getElementById("fpUsername").value = "";
+  document.getElementById("fpNotFound").style.display = "none";
+  document.getElementById("fpPassDisplay").style.display = "none";
+  document.getElementById("forgotModal").classList.add("open");
+}
+
+function closeForgot() {
+  document.getElementById("forgotModal").classList.remove("open");
+}
+
+function fpLookup() {
+  const uname = document.getElementById("fpUsername").value.trim().toLowerCase();
+  if (!uname) { document.getElementById("fpNotFound").style.display = "block"; return; }
+  const found = USERS.find(x => x.username === uname);
+  if (!found) {
+    document.getElementById("fpNotFound").style.display = "block";
+    return;
+  }
+  document.getElementById("fpNotFound").style.display = "none";
+  document.getElementById("fpFoundName").textContent = found.name;
+  document.getElementById("fpFoundUsername").textContent = "@" + found.username + " · " + found.designation;
+  document.getElementById("fpPassVal").textContent = found.password;
+  document.getElementById("fpPassDisplay").style.display = "none";
+  // Store for reveal
+  document.getElementById("fpStep1").classList.remove("active");
+  document.getElementById("fpStep2").classList.add("active");
+}
+
+function fpRevealPass() {
+  document.getElementById("fpPassDisplay").style.display = "block";
+}
+
+function fpGoLogin() {
+  closeForgot();
+  // Pre-fill username if found
+  const uname = document.getElementById("fpFoundUsername").textContent.split("@")[1]?.split(" ")[0] || "";
+  document.getElementById("loginUser").value = uname;
+  document.getElementById("loginPass").focus();
+}
+
+// ===== LOGIN =====
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("loginPass").addEventListener("keydown", e => { if(e.key==="Enter") doLogin(); });
+  document.getElementById("loginUser").addEventListener("keydown", e => { if(e.key==="Enter") document.getElementById("loginPass").focus(); });
+  document.getElementById("fpUsername").addEventListener("keydown", e => { if(e.key==="Enter") fpLookup(); });
+});
+
+function doLogin() {
+  const u = document.getElementById("loginUser").value.trim().toLowerCase();
+  const p = document.getElementById("loginPass").value;
+  const user = USERS.find(x => x.username === u && x.password === p);
+  if (!user) { document.getElementById("loginError").style.display = "block"; return; }
+  currentUser = user;
+  document.getElementById("loginError").style.display = "none";
+  document.getElementById("loginScreen").style.display = "none";
+  document.getElementById("app").style.display = "flex";
+  document.getElementById("userChip").textContent = user.name.split(" ")[0];
+  buildNav();
+  renderTab("tasks");
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById("loginScreen").style.display = "flex";
+  document.getElementById("app").style.display = "none";
+  document.getElementById("loginUser").value = "";
+  document.getElementById("loginPass").value = "";
+}
+
+// ===== NAV =====
+function getTabs() {
+  const base = [{id:"tasks",label:"📋 Tasks"},{id:"team",label:"👥 Team"},{id:"report",label:"📊 Report"}];
+  if (currentUser.role === "admin") base.push({id:"admin",label:"⚙️ Admin"});
+  return base;
+}
+
+function buildNav() {
+  const tabs = getTabs();
+  document.getElementById("navTabs").innerHTML = tabs.map(t =>
+    `<div class="nav-tab${t.id===currentTab?" active":""}" onclick="renderTab('${t.id}')">${t.label}</div>`
+  ).join("");
+  document.getElementById("bottomNav").innerHTML = tabs.map(t =>
+    `<div class="bnav-item${t.id===currentTab?" active":""}" onclick="renderTab('${t.id}')">
+      <div class="bnav-icon">${t.label.split(" ")[0]}</div>
+      <div>${t.label.split(" ").slice(1).join(" ")}</div>
+    </div>`
+  ).join("");
+}
+
+function renderTab(tab) {
+  currentTab = tab;
+  buildNav();
+  if (tab === "tasks") renderTasks();
+  else if (tab === "team") renderTeam();
+  else if (tab === "report") renderReport();
+  else if (tab === "admin") renderAdmin();
+}
+
+// ===== TASKS TAB =====
+function renderTasks() {
+  const isAdmin = currentUser.role === "admin";
+  const myTasks = isAdmin ? tasks : tasks.filter(t => t.person === currentUser.name);
+  const fp = document.getElementById("fp")?.value || "";
+  const fs = document.getElementById("fs")?.value || "";
+  const fr = document.getElementById("fr")?.value || "";
+  const fq = document.getElementById("fq")?.value?.toLowerCase() || "";
+
+  const filtered = myTasks.filter(t =>
+    (!fp || t.person === fp) &&
+    (!fs || t.status === fs) &&
+    (!fr || t.pri === fr) &&
+    (!fq || t.desc.toLowerCase().includes(fq) || t.branch.toLowerCase().includes(fq))
+  );
+
+  const total = myTasks.length;
+  const done = myTasks.filter(t=>t.status==="Done").length;
+  const inprog = myTasks.filter(t=>t.status==="In Progress").length;
+  const pending = myTasks.filter(t=>t.status==="Pending").length;
+
+  const memberOpts = USERS.map(u=>`<option>${u.name}</option>`).join("");
+
+  let html = `
+    <div class="stats-grid">
+      <div class="stat-card all"><div class="stat-num">${total}</div><div class="stat-lbl">Total</div></div>
+      <div class="stat-card done"><div class="stat-num">${done}</div><div class="stat-lbl">Done</div></div>
+      <div class="stat-card inprog"><div class="stat-num">${inprog}</div><div class="stat-lbl">In Progress</div></div>
+      <div class="stat-card pending"><div class="stat-num">${pending}</div><div class="stat-lbl">Pending</div></div>
+    </div>
+    <div class="section-hdr">
+      <h2>${isAdmin ? "All Tasks" : "My Tasks"}</h2>
+      ${isAdmin ? `<button class="btn-primary" onclick="openModal()">＋ Assign Task</button>` : ""}
+    </div>
+    ${!isAdmin ? `<div class="readonly-notice">ℹ️ You can update status of your assigned tasks. Contact Sudarshan to assign new tasks.</div>` : ""}
+    <div class="filters">
+      ${isAdmin ? `<select id="fp" onchange="renderTasks()">
+        <option value="">All Members</option>
+        ${memberOpts}
+      </select>` : ""}
+      <select id="fs" onchange="renderTasks()">
+        <option value="">All Status</option>
+        <option>Pending</option>
+        <option>In Progress</option>
+        <option>Done</option>
+      </select>
+      <select id="fr" onchange="renderTasks()">
+        <option value="">All Priority</option>
+        <option>High</option>
+        <option>Medium</option>
+        <option>Low</option>
+      </select>
+      <input id="fq" placeholder="Search..." oninput="renderTasks()">
+    </div>
+    <div class="task-list">`;
+
+  if (!filtered.length) {
+    html += `<div class="empty-state"><div>📭</div><p>No tasks found.</p></div>`;
+  } else {
+    filtered.forEach(t => {
+      const u = USERS.find(x => x.name === t.person);
+      const pidx = u ? u.idx % 5 : 0;
+      const today = new Date().toISOString().split("T")[0];
+      const overdue = t.due && t.due < today && t.status !== "Done";
+      const canEdit = isAdmin;
+      const canStatus = isAdmin || t.person === currentUser.name;
+      html += `
+        <div class="task-card pri-${t.pri}">
+          <div class="task-inner">
+            <div class="task-top">
+              <div style="flex:1">
+                <div class="task-desc">${t.desc}</div>
+              </div>
+              <div class="task-id">${t.id}</div>
+            </div>
+            <div class="task-tags">
+              <span class="tag tag-person-${pidx}">${t.person}</span>
+              <span class="tag tag-status-${t.status}">${t.status}</span>
+              <span class="tag tag-cat">${t.cat}</span>
+              <span class="tag tag-branch">📍 ${t.branch}</span>
+            </div>
+            <div class="task-bottom">
+              <div>
+                ${t.due ? `<div class="task-due${overdue?" overdue":""}">Due: ${t.due}${overdue?" ⚠️ Overdue":""}</div>` : ""}
+                ${t.note ? `<div style="font-size:11px;color:var(--text2);margin-top:2px">📝 ${t.note}</div>` : ""}
+              </div>
+              <div class="task-actions">
+                ${canStatus ? `<select class="status-sel" onchange="changeStatus('${t.id}',this.value)">
+                  ${["Pending","In Progress","Done"].map(s=>`<option${s===t.status?" selected":""}>${s}</option>`).join("")}
+                </select>` : `<span class="tag tag-status-${t.status}">${t.status}</span>`}
+                ${canEdit ? `<button class="btn-icon" onclick="openEdit('${t.id}')" title="Edit">✏️</button>` : ""}
+                ${isAdmin ? `<button class="btn-icon" onclick="deleteTask('${t.id}')" title="Delete">🗑️</button>` : ""}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    });
+  }
+  html += `</div>`;
+  document.getElementById("mainContent").innerHTML = html;
+
+  if(fp && document.getElementById("fp")) document.getElementById("fp").value = fp;
+  if(fs && document.getElementById("fs")) document.getElementById("fs").value = fs;
+  if(fr && document.getElementById("fr")) document.getElementById("fr").value = fr;
+  if(fq && document.getElementById("fq")) document.getElementById("fq").value = fq;
+}
+
+// ===== TEAM TAB =====
+function renderTeam() {
+  let html = `<div class="section-hdr"><h2>Team Overview</h2></div><div class="team-grid">`;
+  USERS.forEach(u => {
+    const ut = tasks.filter(t => t.person === u.name);
+    const done = ut.filter(t=>t.status==="Done").length;
+    const inprog = ut.filter(t=>t.status==="In Progress").length;
+    const pending = ut.filter(t=>t.status==="Pending").length;
+    const initials = u.name.split(" ").map(n=>n[0]).join("");
+    html += `
+      <div class="team-card">
+        <div class="team-avatar" style="background:${u.color}">${initials}</div>
+        <div class="team-name">${u.name}</div>
+        <div class="team-role">${u.designation}</div>
+        <div class="team-stats">
+          <div class="ts"><div class="n" style="color:var(--green)">${done}</div><div class="l">Done</div></div>
+          <div class="ts"><div class="n" style="color:var(--amber)">${inprog}</div><div class="l">Active</div></div>
+          <div class="ts"><div class="n" style="color:var(--red)">${pending}</div><div class="l">Pending</div></div>
+        </div>
+      </div>`;
+  });
+  html += `</div>`;
+  document.getElementById("mainContent").innerHTML = html;
+}
+
+// ===== ADMIN TAB =====
+function renderAdmin() {
+  if (currentUser.role !== "admin") return;
+  let html = `
+    <div class="notice">⚠️ Admin Panel — Only you (Sudarshan) can see this tab. Manage team access and passwords here.</div>
+    <div class="admin-section">
+      <div class="admin-section-hdr">
+        <span>Team Members & Access</span>
+        <button class="btn-sm" style="color:white;border-color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.1)" onclick="toggleAddUser()">＋ Add Member</button>
+      </div>
+      <div class="user-list">`;
+
+  USERS.forEach(u => {
+    const initials = u.name.split(" ").map(n=>n[0]).join("");
+    html += `
+      <div class="user-row">
+        <div class="user-info">
+          <div class="user-avatar" style="background:${u.color}">${initials}</div>
+          <div>
+            <div class="user-name">${u.name}</div>
+            <div class="user-role-lbl">${u.designation} · @${u.username}</div>
+          </div>
+        </div>
+        <div class="user-actions">
+          <span class="badge-role ${u.role==='admin'?'badge-admin':'badge-member'}">${u.role==='admin'?'Admin':'Member'}</span>
+          <button class="btn-sm" onclick="changePass('${u.username}')">🔑 Change Password</button>
+        </div>
+      </div>`;
+  });
+
+  html += `</div>
+      <div class="add-user-form" id="addUserForm">
+        <div class="form-row-2">
+          <div class="form-row"><label>Full Name</label><input id="nuName" placeholder="Full name"></div>
+          <div class="form-row"><label>Username</label><input id="nuUser" placeholder="login username"></div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-row"><label>Password</label><input id="nuPass" placeholder="password" type="password"></div>
+          <div class="form-row"><label>Designation</label><input id="nuDes" placeholder="Job title"></div>
+        </div>
+        <button class="btn-save" style="width:100%;margin-top:8px" onclick="addUser()">Add Team Member</button>
+      </div>
+    </div>
+    <div class="admin-section">
+      <div class="admin-section-hdr">Task Statistics</div>
+      <div style="padding:14px 16px">
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <tr style="border-bottom:1px solid var(--border)">
+            <th style="text-align:left;padding:8px 0;color:var(--text2)">Member</th>
+            <th style="padding:8px;color:var(--text2)">Total</th>
+            <th style="padding:8px;color:var(--green)">Done</th>
+            <th style="padding:8px;color:var(--amber)">Active</th>
+            <th style="padding:8px;color:var(--red)">Pending</th>
+          </tr>`;
+  USERS.forEach(u => {
+    const ut = tasks.filter(t=>t.person===u.name);
+    html += `<tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:8px 0;font-weight:600">${u.name}</td>
+      <td style="text-align:center;padding:8px">${ut.length}</td>
+      <td style="text-align:center;padding:8px;color:var(--green)">${ut.filter(t=>t.status==="Done").length}</td>
+      <td style="text-align:center;padding:8px;color:var(--amber)">${ut.filter(t=>t.status==="In Progress").length}</td>
+      <td style="text-align:center;padding:8px;color:var(--red)">${ut.filter(t=>t.status==="Pending").length}</td>
+    </tr>`;
+  });
+  html += `</table></div></div>`;
+  document.getElementById("mainContent").innerHTML = html;
+}
+
+function toggleAddUser() {
+  const f = document.getElementById("addUserForm");
+  f.classList.toggle("open");
+}
+
+function addUser() {
+  const name = document.getElementById("nuName").value.trim();
+  const user = document.getElementById("nuUser").value.trim().toLowerCase();
+  const pass = document.getElementById("nuPass").value.trim();
+  const des = document.getElementById("nuDes").value.trim();
+  if (!name || !user || !pass) { alert("Please fill Name, Username, and Password."); return; }
+  if (USERS.find(u=>u.username===user)) { alert("Username already exists."); return; }
+  const colors = ["#6C3483","#1A5276","#145A32","#7D6608"];
+  USERS.push({ username:user, password:pass, name, role:"member", designation:des||"Team Member", color:colors[USERS.length%colors.length], idx:USERS.length });
+  alert(`✅ ${name} added! They can now login with username: ${user}`);
+  renderAdmin();
+}
+
+function changePass(username) {
+  const np = prompt(`Enter new password for @${username}:`);
+  if (!np || np.length < 4) { alert("Password must be at least 4 characters."); return; }
+  const u = USERS.find(x=>x.username===username);
+  if (u) { u.password = np; alert("✅ Password updated!"); }
+}
+
+// ===== WEEKLY REPORT =====
+function getWeekRange(offsetWeeks) {
+  const now = new Date();
+  const day = now.getDay();
+  const diffToMon = (day === 0) ? -6 : 1 - day;
+  const mon = new Date(now);
+  mon.setDate(now.getDate() + diffToMon + offsetWeeks * 7);
+  const sun = new Date(mon);
+  sun.setDate(mon.getDate() + 6);
+  return { start: mon, end: sun };
+}
+
+function fmtDate(d) {
+  return d.toLocaleDateString("en-GB", { day:"2-digit", month:"short", year:"numeric" });
+}
+
+function isInWeek(taskDate, start, end) {
+  if (!taskDate) return false;
+  const d = new Date(taskDate);
+  return d >= start && d <= end;
+}
+
+function renderReport() {
+  const isAdmin = currentUser.role === "admin";
+  const weekOpts = [];
+  for (let i = 0; i >= -7; i--) {
+    const { start, end } = getWeekRange(i);
+    const label = i === 0 ? `This Week (${fmtDate(start)} – ${fmtDate(end)})` :
+                  i === -1 ? `Last Week (${fmtDate(start)} – ${fmtDate(end)})` :
+                  `${fmtDate(start)} – ${fmtDate(end)}`;
+    weekOpts.push({ value: i, label });
+  }
+
+  const todayDay = new Date().getDay();
+  const isWeekend = todayDay === 0 || todayDay === 6;
+
+  let html = `
+    <div class="section-hdr">
+      <h2>Weekly Report</h2>
+      ${isWeekend ? `<span class="week-auto-badge">🗓️ Auto-generated this weekend</span>` : ""}
+    </div>
+    ${isWeekend ? `<div class="readonly-notice">📅 Today is the weekend — the report below has been automatically generated for the current week. You can print or save it.</div>` : ""}
+    <div class="report-controls">
+      <label>Week:</label>
+      <select id="rWeek" onchange="refreshReport()">
+        ${weekOpts.map(o => `<option value="${o.value}"${o.value===0?" selected":""}>${o.label}</option>`).join("")}
+      </select>
+      ${isAdmin ? `
+      <label>Member:</label>
+      <select id="rPerson" onchange="refreshReport()">
+        <option value="">All Members</option>
+        ${USERS.map(u=>`<option>${u.name}</option>`).join("")}
+      </select>` : ""}
+      <button class="btn-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+    </div>
+    <div id="reportBody"></div>`;
+
+  document.getElementById("mainContent").innerHTML = html;
+  refreshReport();
+}
+
+function refreshReport() {
+  const isAdmin = currentUser.role === "admin";
+  const offset = parseInt(document.getElementById("rWeek")?.value ?? 0);
+  const personFilter = isAdmin ? (document.getElementById("rPerson")?.value || "") : currentUser.name;
+  const { start, end } = getWeekRange(offset);
+
+  const weekTasks = tasks.filter(t => {
+    const inWeekByDue = isInWeek(t.due, start, end);
+    const inWeekByAssigned = isInWeek(t.date, start, end);
+    return inWeekByDue || inWeekByAssigned;
+  });
+
+  const targetUsers = personFilter
+    ? USERS.filter(u => u.name === personFilter)
+    : USERS;
+
+  const totalDone = weekTasks.filter(t=>t.status==="Done").length;
+  const totalInprog = weekTasks.filter(t=>t.status==="In Progress").length;
+  const totalPending = weekTasks.filter(t=>t.status==="Pending").length;
+  const totalOverdue = weekTasks.filter(t=>t.due && t.due < new Date().toISOString().split("T")[0] && t.status!=="Done").length;
+
+  let html = `
+    <div class="report-banner">
+      <div class="report-banner-top">Upaya City Cargo — Procurement, Store & Facility Dept</div>
+      <div class="report-banner-title">Weekly Work Report</div>
+      <div class="report-banner-sub">Period: ${fmtDate(start)} – ${fmtDate(end)} &nbsp;·&nbsp; Generated: ${fmtDate(new Date())}</div>
+      <div class="report-banner-meta">
+        <div class="report-banner-stat"><div class="n">${weekTasks.length}</div><div class="l">Total Tasks</div></div>
+        <div class="report-banner-stat"><div class="n">${totalDone}</div><div class="l">Completed</div></div>
+        <div class="report-banner-stat"><div class="n">${totalInprog}</div><div class="l">In Progress</div></div>
+        <div class="report-banner-stat"><div class="n">${totalPending}</div><div class="l">Pending</div></div>
+        ${totalOverdue > 0 ? `<div class="report-banner-stat"><div class="n">⚠️ ${totalOverdue}</div><div class="l">Overdue</div></div>` : ""}
+      </div>
+    </div>`;
+
+  targetUsers.forEach(u => {
+    const ut = weekTasks.filter(t => t.person === u.name);
+    const done = ut.filter(t=>t.status==="Done").length;
+    const inprog = ut.filter(t=>t.status==="In Progress").length;
+    const pending = ut.filter(t=>t.status==="Pending").length;
+    const initials = u.name.split(" ").map(n=>n[0]).join("");
+    const today = new Date().toISOString().split("T")[0];
+
+    html += `
+      <div class="report-person-block">
+        <div class="report-person-hdr">
+          <div class="report-person-avatar" style="background:${u.color}">${initials}</div>
+          <div>
+            <div class="report-person-name">${u.name}</div>
+            <div class="report-person-role">${u.designation}</div>
+          </div>
+          <div class="report-person-badges">
+            <span class="tag tag-status-Done">${done} Done</span>
+            <span class="tag tag-status-In Progress">${inprog} Active</span>
+            <span class="tag tag-status-Pending">${pending} Pending</span>
+          </div>
+        </div>`;
+
+    if (!ut.length) {
+      html += `<div class="no-tasks-msg">No tasks this week.</div>`;
+    } else {
+      html += `<table class="report-table">
+        <thead><tr>
+          <th>Task ID</th>
+          <th>Description</th>
+          <th>Category</th>
+          <th>Branch</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Due Date</th>
+        </tr></thead><tbody>`;
+      ut.forEach(t => {
+        const overdue = t.due && t.due < today && t.status !== "Done";
+        html += `<tr>
+          <td style="font-family:monospace;font-size:11px;color:var(--text2)">${t.id}</td>
+          <td style="font-weight:500;max-width:200px">${t.desc}</td>
+          <td><span class="tag tag-cat">${t.cat}</span></td>
+          <td style="color:var(--text2)">${t.branch}</td>
+          <td><span style="font-size:12px;font-weight:700;color:${t.pri==='High'?'var(--red)':t.pri==='Low'?'var(--green)':'var(--amber)'}">${t.pri}</span></td>
+          <td><span class="tag tag-status-${t.status}">${t.status}</span></td>
+          <td style="font-size:12px;color:${overdue?'var(--red)':'var(--text2)'}${overdue?';font-weight:700':''}">${t.due||'—'}${overdue?' ⚠️':''}</td>
+        </tr>`;
+      });
+      html += `</tbody></table>`;
+    }
+    html += `</div>`;
+  });
+
+  html += `
+    <div class="report-footer">
+      📋 Report prepared by: <strong>${currentUser.name}</strong> &nbsp;·&nbsp;
+      Department: Procurement, Store & Facility &nbsp;·&nbsp;
+      Upaya City Cargo &nbsp;·&nbsp;
+      Date: ${fmtDate(new Date())}
+    </div>`;
+
+  document.getElementById("reportBody").innerHTML = html;
+}
+
+function changeStatus(id, val) {
+  const t = tasks.find(x=>x.id===id);
+  if (t) { t.status = val; renderTasks(); }
+}
+
+function deleteTask(id) {
+  if (!confirm("Delete this task?")) return;
+  tasks = tasks.filter(x=>x.id!==id);
+  renderTasks();
+}
+
+function openModal() {
+  editingId = null;
+  document.getElementById("modalTitle").textContent = "Assign New Task";
+  document.getElementById("mDesc").value = "";
+  document.getElementById("mBranch").value = "";
+  document.getElementById("mNote").value = "";
+  document.getElementById("mPri").value = "Medium";
+  document.getElementById("mCat").value = "Procurement";
+  // Populate mPerson dynamically
+  document.getElementById("mPerson").innerHTML = USERS.map(u=>`<option>${u.name}</option>`).join("");
+  const d = new Date(); d.setDate(d.getDate()+7);
+  document.getElementById("mDue").value = d.toISOString().split("T")[0];
+  document.getElementById("taskModal").classList.add("open");
+}
+
+function openEdit(id) {
+  const t = tasks.find(x=>x.id===id);
+  if (!t) return;
+  editingId = id;
+  document.getElementById("modalTitle").textContent = "Edit Task";
+  document.getElementById("mDesc").value = t.desc;
+  document.getElementById("mPerson").innerHTML = USERS.map(u=>`<option>${u.name}</option>`).join("");
+  document.getElementById("mPerson").value = t.person;
+  document.getElementById("mPri").value = t.pri;
+  document.getElementById("mCat").value = t.cat;
+  document.getElementById("mDue").value = t.due || "";
+  document.getElementById("mBranch").value = t.branch;
+  document.getElementById("mNote").value = t.note || "";
+  document.getElementById("taskModal").classList.add("open");
+}
+
+function closeModal() { document.getElementById("taskModal").classList.remove("open"); }
+
+function saveTask() {
+  const desc = document.getElementById("mDesc").value.trim();
+  if (!desc) { alert("Please enter a task description."); return; }
+  if (editingId) {
+    const t = tasks.find(x=>x.id===editingId);
+    if (t) {
+      t.desc = desc;
+      t.person = document.getElementById("mPerson").value;
+      t.pri = document.getElementById("mPri").value;
+      t.cat = document.getElementById("mCat").value;
+      t.due = document.getElementById("mDue").value;
+      t.branch = document.getElementById("mBranch").value || "—";
+      t.note = document.getElementById("mNote").value;
+    }
+  } else {
+    const today = new Date().toISOString().split("T")[0];
+    const id = "T-" + String(taskCounter).padStart(3,"0"); taskCounter++;
+    tasks.unshift({
+      id, date: today,
+      desc,
+      person: document.getElementById("mPerson").value,
+      pri: document.getElementById("mPri").value,
+      cat: document.getElementById("mCat").value,
+      due: document.getElementById("mDue").value,
+      branch: document.getElementById("mBranch").value || "—",
+      note: document.getElementById("mNote").value,
+      status: "Pending"
+    });
+  }
+  closeModal();
+  renderTasks();
+}
+</script>
+</body>
+</html>
